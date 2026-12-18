@@ -1,0 +1,818 @@
+\documentclass[11pt,a4paper]{article}
+
+% ============================================================
+% PAQUETES
+% ============================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noshorthands]{babel}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[table]{xcolor}
+\usepackage{geometry}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usepackage{tcolorbox}
+\usepackage{hyperref} % siempre al final
+
+\geometry{margin=2.4cm, top=2.8cm, bottom=2.8cm, headheight=14pt}
+\tcbuselibrary{skins, breakable}
+\usetikzlibrary{arrows.meta, positioning, calc, plotmarks}
+\setlist[itemize]{itemsep=2pt, topsep=4pt}
+\setcounter{tocdepth}{2}
+
+% ============================================================
+% COLORES
+% ============================================================
+\definecolor{azul}{HTML}{1F4E79}
+\definecolor{azulclaro}{HTML}{D6E4F0}
+\definecolor{verde}{HTML}{2E7D32}
+\definecolor{verdeclaro}{HTML}{E8F5E9}
+\definecolor{rojo}{HTML}{C62828}
+\definecolor{rojoClaro}{HTML}{FFEBEE}
+\definecolor{gris}{HTML}{F5F5F5}
+\definecolor{grisOscuro}{HTML}{616161}
+
+% ============================================================
+% HYPERREF
+% ============================================================
+\hypersetup{
+    colorlinks=true,
+    linkcolor=azul,
+    citecolor=azul,
+    urlcolor=azul,
+    pdftitle={Desigualdades de Martingalas de Doob y SPRT de Wald},
+    pdfauthor={},
+}
+
+% ============================================================
+% ESTILO DE SECCIONES
+% ============================================================
+\titleformat{\section}
+  {\Large\bfseries\color{azul}}
+  {\thesection}{0.7em}{}
+  [\vspace{-2pt}\textcolor{azul}{\rule{\linewidth}{1.2pt}}]
+
+\titleformat{\subsection}
+  {\large\bfseries\color{azul}}
+  {\thesubsection}{0.6em}{}
+
+\titlespacing*{\section}{0pt}{1.2em}{0.6em}
+\titlespacing*{\subsection}{0pt}{0.9em}{0.4em}
+
+% ============================================================
+% ENCABEZADO / PIE DE PÁGINA
+% ============================================================
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{grisOscuro}Desigualdades de martingalas de Doob \& SPRT de Wald}
+\fancyhead[R]{\small\color{grisOscuro}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\color{azulclaro}\hrule width\headwidth height 0.4pt}
+
+% ============================================================
+% ENTORNOS MATEMÁTICOS
+% ============================================================
+\theoremstyle{definition}
+\newtheorem{observacion}{Observación}
+
+\addto\captionsspanish{\renewcommand{\proofname}{Demostración}}
+
+% ============================================================
+% CAJAS
+%   cajaprop   : teoremas, lemas y proposiciones
+%   cajaverde  : ejemplos, ideas centrales y conclusiones
+%   cajaalerta : interpretaciones y advertencias
+% ============================================================
+\newtcolorbox{cajaprop}[1][]{
+  enhanced, breakable,
+  colback=azulclaro, colframe=azul,
+  boxrule=0.8pt, arc=3pt, left=10pt, right=10pt,
+  top=8pt, bottom=8pt,
+  fonttitle=\bfseries, coltitle=white,
+  attach boxed title to top left={xshift=8pt, yshift=-2pt},
+  boxed title style={colback=azul, arc=2pt},
+  title={#1}
+}
+
+\newtcolorbox{cajaalerta}[1][]{
+  enhanced, breakable,
+  colback=rojoClaro, colframe=rojo,
+  boxrule=0.8pt, arc=3pt, left=10pt, right=10pt,
+  top=8pt, bottom=8pt,
+  fonttitle=\bfseries, coltitle=white,
+  attach boxed title to top left={xshift=8pt, yshift=-2pt},
+  boxed title style={colback=rojo, arc=2pt},
+  title={#1}
+}
+
+\newtcolorbox{cajaverde}[1][]{
+  enhanced, breakable,
+  colback=verdeclaro, colframe=verde,
+  boxrule=0.8pt, arc=3pt, left=10pt, right=10pt,
+  top=8pt, bottom=8pt,
+  fonttitle=\bfseries, coltitle=white,
+  attach boxed title to top left={xshift=8pt, yshift=-2pt},
+  boxed title style={colback=verde, arc=2pt},
+  title={#1}
+}
+
+% ============================================================
+% MACROS
+% ============================================================
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Lam}{\Lambda}
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\ind}{\mathbf{1}}
+
+\author{Fernando Martín Subero Legendre \and Franklin Santiago Silva Gavidia}
+
+\begin{document}
+
+% ================================================================
+% PORTADA
+% ================================================================
+\thispagestyle{empty}
+
+\begin{tcolorbox}[enhanced, colback=azul, colframe=azul, arc=5pt, boxrule=0pt]
+  \centering
+  \color{white}
+  \Huge\bfseries Desigualdades de martingalas de Doob\\[6pt]
+  \large y aplicaciones: riesgo de ruina en seguros\\[2pt]
+  \large e inferencia secuencial (SPRT de Wald)\\[10pt]
+  \normalsize\mdseries Fernando Martín Subero Legendre\quad$\cdot$\quad Franklin Santiago Silva Gavidia
+\end{tcolorbox}
+
+\vspace{8pt}
+
+\begin{cajaverde}[Idea central del documento]
+Este documento presenta las \textbf{desigualdades maximales de Doob} y dos
+de sus aplicaciones: la cota de la \textbf{probabilidad de ruina} de una
+aseguradora y la \textbf{Prueba de Razón de Verosimilitud Secuencial (SPRT) de Wald}.
+En ambos casos, la clave es que la desigualdad controla el \emph{máximo} de una
+martingala a lo largo de todo el tiempo, y no solo su valor final.
+\end{cajaverde}
+
+\vspace{4pt}
+\tableofcontents
+\newpage
+
+% ================================================================
+% 1. DESIGUALDADES DE DOOB
+% ================================================================
+\section{Desigualdades de martingalas de Doob}
+
+\subsection{Muestreo opcional para tiempos acotados}
+
+\begin{cajaprop}[Teorema 25.2 — Muestreo opcional]
+Sea $T$ un tiempo de parada acotado por $C \in \N$ y sea $(X_n)_{n \ge 0}$
+una submartingala. Entonces
+\[
+\E[X_T] \le \E[X_C].
+\]
+\end{cajaprop}
+
+\begin{proof}
+Dado que $T$ está acotado por $C$, toma valores en $\{0, 1, \dots, C\}$.
+Podemos escribir $X_T = \sum_{k=0}^{C} X_k \ind_{\{T=k\}}$. Como $\{T=k\}$ es
+$\F_k$-medible, por la propiedad de submartingala $X_k \le \E[X_C \mid \F_k]$;
+multiplicando por el indicador y tomando esperanzas obtenemos
+$\E[X_k \ind_{\{T=k\}}] \le \E[X_C \ind_{\{T=k\}}]$. Sumando sobre $k$ desde $0$
+hasta $C$ y usando que $\sum_k \ind_{\{T=k\}} = 1$, se concluye que
+$\E[X_T] \le \E[X_C]$.
+\end{proof}
+
+\subsection{Primera desigualdad de Doob}
+
+\begin{cajaprop}[Teorema 26.1 — Primera desigualdad de martingala de Doob]
+Sea $M = (M_n)_{n \ge 0}$ una martingala o una submartingala positiva, y sea
+$M_n^* = \max_{0\le k\le n}|M_k|$. Entonces, para todo $\alpha>0$,
+\[
+\PP(M_n^* \ge \alpha) \le \frac{\E[|M_n|]}{\alpha}.
+\]
+\end{cajaprop}
+
+\begin{proof}
+Sea $T = \min\{j : |M_j| \ge \alpha\}$ (con la convención de que el mínimo de un
+subconjunto vacío de $\N$ es $+\infty$). Dado que $\varphi(x) = |x|$ es convexa
+y creciente en $\R_+$, $|M_n|$ es una submartingala (por el Corolario 25.1 si $M$
+es una martingala, o por el Ejercicio 25.6 si $M$ es una submartingala positiva).
+Los conjuntos $\{T \le n, |M_T| \ge \alpha\}$ y $\{M_n^* \ge \alpha\}$ son iguales,
+por lo tanto
+\[
+\PP(M_n^* \ge \alpha) = \PP(T \le n, |M_T| \ge \alpha)
+\le \E\!\left[\frac{|M_T|}{\alpha}\,\ind_{\{T \le n\}}\right],
+\]
+y como $M_T = M_{T \wedge n}$ sobre $\{T \le n\}$,
+\[
+\PP(M_n^* \ge \alpha)
+\le \frac{1}{\alpha}\,\E\big[|M_{T \wedge n}|\,\ind_{\{T \le n\}}\big]
+\le \frac{\E[|M_{T \wedge n}|]}{\alpha}
+\le \frac{\E[|M_n|]}{\alpha}
+\]
+por el Teorema 25.2.
+\end{proof}
+
+\subsection{Un lema auxiliar}
+
+\begin{cajaprop}[Lema 26.1]
+Sea $X \ge 0$ una variable aleatoria, $p > 0$ y $\E[X^p] < \infty$. Entonces
+\[
+\E[X^p] = \int_0^\infty p\lambda^{p-1}\,\PP(X > \lambda)\,d\lambda.
+\]
+\end{cajaprop}
+
+\begin{proof}
+Tenemos
+\[
+\int_0^\infty p\lambda^{p-1}\PP(X > \lambda)\,d\lambda
+= \int_0^\infty p\lambda^{p-1}\,\E[\ind_{\{X>\lambda\}}]\,d\lambda,
+\]
+y por el teorema de Fubini (ver Ejercicio 10.15)
+\[
+= \E\!\left[\int_0^\infty p\lambda^{p-1}\ind_{\{X>\lambda\}}\,d\lambda\right]
+= \E\!\left[\int_0^X p\lambda^{p-1}\,d\lambda\right]
+= \E[X^p].
+\]
+\end{proof}
+
+\subsection{Desigualdades $L^p$ de Doob}
+
+\begin{cajaprop}[Teorema 26.2 — Desigualdades de martingala $L^p$]
+Sea $M = (M_n)_{n \ge 0}$ una martingala o una submartingala positiva y sea
+$1 < p < \infty$. Existe una constante $c$ que depende solo de $p$ tal que
+\[
+\E[(M_n^*)^p] \le c\,\E[|M_n|^p].
+\]
+\end{cajaprop}
+
+\begin{proof}
+Demostramos el caso de martingala. Dado que $\varphi(x) = |x|$ es convexa,
+$|M_n|$ es una submartingala, como en el Teorema 26.1. Sea
+$X_n = M_n \ind_{\{|M_n| > \alpha/2\}}$. Para $n$ fijo definimos
+\[
+Z_j = \E[X_n \mid \F_j], \qquad 0 \le j \le n.
+\]
+Nótese que $(Z_j)_{0 \le j \le n}$ es una martingala. Nótese además que
+$M_n^* \le Z_n^* + \alpha/2$, ya que
+\begin{align*}
+|M_j| &= \big|\E[M_n \mid \F_j]\big| \\
+&= \Big|\E\big[M_n \ind_{\{|M_n| > \alpha/2\}} + M_n \ind_{\{|M_n| \le \alpha/2\}} \,\big|\, \F_j\big]\Big| \\
+&= \Big|\E\big[X_n + M_n \ind_{\{|M_n| \le \alpha/2\}} \,\big|\, \F_j\big]\Big| \\
+&\le \big|\E[X_n \mid \F_j]\big| + \frac{\alpha}{2} \\
+&= |Z_j| + \frac{\alpha}{2}.
+\end{align*}
+Por la primera desigualdad de Doob (Teorema 26.1),
+\begin{align*}
+\PP(M_n^* > \alpha) &\le \PP\!\left(Z_n^* > \frac{\alpha}{2}\right) \\
+&\le \frac{2}{\alpha}\,\E[|Z_n|] \le \frac{2}{\alpha}\,\E[|X_n|] \\
+&= \frac{2}{\alpha}\,\E\big[|M_n|\ind_{\{|M_n| > \alpha/2\}}\big].
+\end{align*}
+Por el Lema 26.1,
+\begin{align*}
+\E[(M_n^*)^p] &= \int_0^\infty p\lambda^{p-1}\,\PP(M_n^* > \lambda)\,d\lambda \\
+&\le \int_0^\infty 2p\lambda^{p-2}\,\E\big[|M_n|\ind_{\{|M_n| > \lambda/2\}}\big]\,d\lambda
+\end{align*}
+y usando nuevamente Fubini (Ejercicio 10.15):
+\begin{align*}
+&= \E\!\left[|M_n|\int_0^{2|M_n|} 2p\lambda^{p-2}\,d\lambda\right] \\
+&= \frac{2^p p}{p-1}\,\E[|M_n|^p].
+\end{align*}
+\end{proof}
+
+Nótese que en la demostración anterior se obtuvo $c \le \frac{2^p p}{p-1}$. Con más
+trabajo puede demostrarse que $c^{1/p} = \frac{p}{p-1}$, de modo que el resultado
+se reenuncia así:
+
+\begin{cajaprop}[Teorema 26.3 — Desigualdades de martingala $L^p$ de Doob]
+Sea $M = (M_n)_{n \ge 0}$ una martingala o una submartingala positiva y sea
+$1 < p < \infty$. Entonces
+\[
+\E[(M_n^*)^p]^{1/p} \le \frac{p}{p-1}\,\E[|M_n|^p]^{1/p},
+\]
+o, en la notación de las normas $L^p$,
+\[
+\|M_n^*\|_p \le \frac{p}{p-1}\,\|M_n\|_p.
+\]
+\end{cajaprop}
+
+\subsection{Cruces ascendentes (upcrossings)}
+
+La última desigualdad de esta sección se usa para demostrar el teorema de
+convergencia de martingalas del Capítulo 27. Introducimos la noción de
+\emph{cruces ascendentes} de Doob. Sea $(X_n)_{n \ge 0}$ una submartingala y
+sean $a < b$. El número de cruces ascendentes del intervalo $[a, b]$ es el
+número de veces que el proceso pasa de estar por debajo de $a$ a estar por
+encima de $b$ en un tiempo posterior. Podemos expresar esta idea con tiempos
+de parada. Definimos $T_0 = 0$ y, inductivamente, para $j \ge 0$:
+\begin{equation}
+S_{j+1} = \min\{k > T_j : X_k \le a\}, \qquad
+T_{j+1} = \min\{k > S_{j+1} : X_k \ge b\},
+\tag{26.1}
+\end{equation}
+con la convención habitual de que el mínimo del conjunto vacío es $+\infty$; con
+la convención dual de que el máximo del conjunto vacío es $0$, definimos
+\begin{equation}
+U_n = \max\{j : T_j \le n\},
+\tag{26.2}
+\end{equation}
+que es el número de cruces ascendentes de $[a, b]$ antes del tiempo $n$.
+
+\begin{cajaprop}[Teorema 26.4 — Desigualdad de cruces ascendentes de Doob]
+Sea $(X_n)_{n \ge 0}$ una submartingala, sean $a < b$ y sea $U_n$ el número de
+cruces ascendentes de $[a, b]$ antes del tiempo $n$, como en (26.2). Entonces
+\[
+\E[U_n] \le \frac{1}{b-a}\,\E[(X_n - a)^+],
+\]
+donde $(X_n - a)^+ = \max(X_n - a, 0)$.
+\end{cajaprop}
+
+\begin{proof}
+Sea $Y_n = (X_n - a)^+$. Dado que $\varphi(x) = (x - a)^+$ es convexa y no
+decreciente, por el Ejercicio 25.6 $(Y_n)_{n \ge 0}$ es una submartingala. Dado que
+$S_{n+1} > n$, obtenemos
+\begin{equation}
+Y_n = Y_{S_1 \wedge n}
++ \sum_{i=1}^n \big(Y_{T_i \wedge n} - Y_{S_i \wedge n}\big)
++ \sum_{i=1}^n \big(Y_{S_{i+1} \wedge n} - Y_{T_i \wedge n}\big).
+\tag{26.3}
+\end{equation}
+Cada cruce ascendente de $(X_n)$ entre los tiempos $0$ y $n$ corresponde a un
+entero $i$ tal que $S_i < T_i \le n$, con $Y_{S_i} = 0$ y
+$Y_{T_i} = Y_{T_i \wedge n} \ge b - a$, mientras que
+$Y_{T_i \wedge n} - Y_{S_i \wedge n} \ge 0$ por construcción para todo $i$. Por lo tanto
+\[
+\sum_{i=1}^n \big(Y_{T_i \wedge n} - Y_{S_i \wedge n}\big) \ge (b - a)U_n.
+\]
+En virtud de (26.3),
+\[
+(b - a)U_n \le Y_n - Y_{S_1 \wedge n}
+- \sum_{i=1}^n \big(Y_{S_{i+1} \wedge n} - Y_{T_i \wedge n}\big),
+\]
+y como $Y_{S_1 \wedge n} \ge 0$,
+\[
+(b - a)U_n \le Y_n - \sum_{i=1}^n \big(Y_{S_{i+1} \wedge n} - Y_{T_i \wedge n}\big).
+\]
+Tomando esperanzas: como $(Y_n)$ es una submartingala y los tiempos de parada
+$T_i \wedge n$ y $S_{i+1} \wedge n$ están acotados (por $n$) con
+$T_i \wedge n \le S_{i+1} \wedge n$, se tiene
+$\E[Y_{S_{i+1} \wedge n} - Y_{T_i \wedge n}] \ge 0$ y, por lo tanto,
+\[
+(b - a)\,\E[U_n] \le \E[Y_n].
+\]
+\end{proof}
+
+% ================================================================
+% 2. APLICACIÓN: RIESGO DE RUINA
+% ================================================================
+\section{Aplicación: desigualdad maximal de Doob y riesgo de ruina en seguros}
+
+\subsection{Planteamiento del problema}
+
+Una compañía aseguradora recibe primas de sus clientes y, a cambio, asume la
+obligación de pagar indemnizaciones cuando ocurren determinados siniestros. Su
+estabilidad financiera depende de que los ingresos sean suficientes para afrontar
+los pagos. Una pregunta natural es: \emph{¿qué capital inicial necesita una
+aseguradora para que la probabilidad de quedarse sin reservas durante un horizonte
+determinado sea pequeña?}
+
+Consideremos una aseguradora con capital inicial $u>0$. Para cada periodo $k$,
+definimos
+\[
+X_k = P_k - C_k,
+\]
+donde $P_k$ es el monto total de primas cobradas y $C_k$ el monto total de
+indemnizaciones pagadas en dicho periodo; $X_k$ es el resultado neto del periodo $k$.
+La reserva después de $n$ periodos es
+\[
+R_n = u + \sum_{k=1}^{n} X_k.
+\]
+Diremos que hay \emph{ruina} durante los primeros $N$ periodos si las reservas se
+vuelven negativas en alguno de ellos; el evento de ruina es
+$\{\min_{1\le k\le N} R_k < 0\}$. Nuestro objetivo es acotar su probabilidad.
+
+\subsection{Construcción de una martingala}
+
+Supondremos que las variables $(X_k)_{k\ge1}$ son independientes e idénticamente
+distribuidas, con
+\[
+\E[X_k] = 0, \qquad \operatorname{Var}(X_k) = \sigma^2 < \infty.
+\]
+La primera condición indica que, en promedio, las primas compensan las
+indemnizaciones; la segunda, que la variabilidad por periodo es finita. Sea
+$\F_n = \sigma(X_1,\dots,X_n)$ la filtración natural y definimos
+\[
+M_n = \sum_{k=1}^{n} X_k, \qquad M_0 = 0.
+\]
+
+\begin{cajaprop}[Lema]
+El proceso $(M_n)_{n\ge0}$ es una martingala respecto de $(\F_n)_{n\ge0}$.
+\end{cajaprop}
+
+\begin{proof}
+$M_n$ es $\F_n$-medible e integrable, pues las $X_k$ tienen segundo momento finito.
+Además, por independencia,
+\[
+\begin{aligned}
+\E[M_{n+1}\mid\F_n]
+&= \E[M_n + X_{n+1}\mid\F_n] \\
+&= M_n + \E[X_{n+1}\mid\F_n] \\
+&= M_n + \E[X_{n+1}] \\
+&= M_n.
+\end{aligned}
+\]
+\end{proof}
+
+Las reservas se escriben $R_n = u + M_n$. Por tanto, si la compañía quiebra en
+algún periodo $k\le N$, entonces $M_k < -u$ y
+\[
+\Big\{\min_{1\le k\le N} R_k < 0\Big\} \subseteq \{M_N^* \ge u\},
+\qquad M_N^* = \max_{0\le k\le N}|M_k|.
+\]
+Esta inclusión relaciona el problema de la ruina con el máximo de una martingala.
+
+\subsection{Aplicación de la desigualdad $L^2$ de Doob}
+
+Como $(M_n)$ es una martingala, aplicamos el Teorema 26.3 con $p=2$:
+\[
+\|M_N^*\|_2 \le \frac{2}{2-1}\,\|M_N\|_2 = 2\,\|M_N\|_2,
+\qquad\text{es decir,}\qquad
+\E[(M_N^*)^2] \le 4\,\E[M_N^2].
+\]
+Calculemos el segundo momento de $M_N$. Como las $X_k$ son independientes y centradas,
+\[
+\begin{aligned}
+\E[M_N^2]
+&= \E\!\left[\Big(\sum_{k=1}^{N}X_k\Big)^2\right] \\
+&= \sum_{k=1}^{N}\E[X_k^2] + 2\sum_{1\le i<j\le N}\E[X_iX_j] \\
+&= N\sigma^2,
+\end{aligned}
+\]
+pues, para $i\ne j$, $\E[X_iX_j] = \E[X_i]\,\E[X_j] = 0$. Por consiguiente,
+$\E[(M_N^*)^2] \le 4N\sigma^2$. Aplicando la desigualdad de Markov,
+\[
+\begin{aligned}
+\PP(M_N^* \ge u)
+&= \PP\big((M_N^*)^2 \ge u^2\big) \\
+&\le \frac{\E[(M_N^*)^2]}{u^2}
+\le \frac{4N\sigma^2}{u^2}.
+\end{aligned}
+\]
+Junto con la inclusión de eventos anterior:
+
+\begin{cajaprop}[Resultado — Cota de ruina]
+\[
+\boxed{\;
+\PP\Big(\min_{1\le k\le N} R_k < 0\Big) \le \frac{4N\sigma^2}{u^2}.
+\;}
+\]
+\end{cajaprop}
+
+\subsection{Ejemplo numérico}
+
+\begin{cajaverde}[Ejemplo — Cota de ruina a 100 periodos]
+Supongamos una aseguradora con:
+\begin{itemize}
+    \item capital inicial $u=\text{S/ }1\,000\,000$;
+    \item horizonte $N=100$ periodos;
+    \item desviación estándar del resultado neto por periodo $\sigma=\text{S/ }10\,000$;
+    \item resultado neto esperado por periodo $\E[X_k]=0$.
+\end{itemize}
+Aplicando la cota,
+\[
+\PP\Big(\min_{1\le k\le 100} R_k < 0\Big)
+\le \frac{4(100)(10\,000)^2}{(1\,000\,000)^2} = 0.04.
+\]
+Es decir, bajo las hipótesis del modelo, la probabilidad de ruina durante los cien
+periodos \textbf{no supera el $4\%$}. Este valor es una cota superior y no
+necesariamente coincide con la probabilidad real de ruina.
+\end{cajaverde}
+
+\subsection{Determinación del capital inicial}
+
+El resultado también permite plantear el problema en sentido inverso. Si la
+compañía desea que la probabilidad de ruina en los primeros $N$ periodos no supere
+$\varepsilon>0$, basta que $\dfrac{4N\sigma^2}{u^2}\le\varepsilon$, es decir:
+
+\begin{cajaprop}[Resultado — Capital inicial requerido]
+\[
+\boxed{\; u \ge 2\sigma\sqrt{\frac{N}{\varepsilon}}. \;}
+\]
+\end{cajaprop}
+
+\begin{cajaverde}[Ejemplo — Capital para una cota del 1\,\%]
+Con los parámetros anteriores y $\varepsilon=0.01$,
+\[
+u \ge 2(10\,000)\sqrt{\frac{100}{0.01}} = 2\,000\,000.
+\]
+Un capital inicial de al menos \textbf{S/ 2\,000\,000} es suficiente para que la cota
+de Doob no supere el $1\%$.
+\end{cajaverde}
+
+\subsection{Extensión: resultados netos con esperanza positiva}
+
+Supongamos ahora que las $X_k$ siguen siendo i.i.d., con
+\[
+\E[X_k] = \mu > 0, \qquad \operatorname{Var}(X_k) = \sigma^2 < \infty.
+\]
+Sean $Z_k = X_k - \mu$ y $M_n = \sum_{k=1}^{n} Z_k$. Por el mismo argumento
+anterior, $(M_n)$ es una martingala y las reservas se expresan como
+\[
+R_n = u + n\mu + M_n.
+\]
+Si ocurre la ruina en algún periodo $k\le N$, entonces
+$M_k < -(u+k\mu) \le -u$; en particular,
+$\{\min_{1\le k\le N} R_k < 0\} \subseteq \{M_N^* \ge u\}$. Aplicando de nuevo
+el Teorema 26.3 con $p=2$ y $\E[M_N^2]=N\sigma^2$, obtenemos
+\[
+\PP\Big(\min_{1\le k\le N} R_k < 0\Big) \le \frac{4N\sigma^2}{u^2}.
+\]
+
+\begin{cajaalerta}[Observación — La cota puede ser conservadora]
+Aunque la cota conserva la misma expresión, la esperanza positiva representa una
+tendencia favorable para las reservas. La estimación obtenida no aprovecha
+completamente este efecto, por lo que puede ser conservadora.
+\end{cajaalerta}
+
+\subsection{Conclusiones}
+
+La aplicación de las desigualdades de Doob permite estudiar la probabilidad de
+ruina de una aseguradora a través de las fluctuaciones de una martingala. La idea
+central es que la quiebra requiere que las fluctuaciones acumuladas superen, en
+valor absoluto, el capital inicial. A diferencia de una estimación basada solo en las
+reservas al final del horizonte, la desigualdad maximal controla el máximo de las
+fluctuaciones a lo largo de \emph{todos} los periodos, lo cual es esencial en
+seguros, pues la compañía puede quedarse sin reservas antes del final del análisis.
+
+\begin{cajaverde}[Conclusión]
+El resultado relaciona el capital inicial, la variabilidad de los resultados netos y
+el horizonte temporal:
+\[
+\PP(\text{ruina en los primeros }N\text{ periodos}) \le \frac{4N\sigma^2}{u^2}.
+\]
+Así, una herramienta de teoría de martingalas se convierte en un instrumento para
+establecer cotas probabilísticas de solvencia.
+\end{cajaverde}
+
+% ================================================================
+% 3. APLICACIÓN: SPRT DE WALD
+% ================================================================
+\section{Aplicación: SPRT de Wald y la desigualdad de Doob/Ville}
+
+\begin{cajaverde}[Idea central de la sección]
+Se presenta la \textbf{Prueba de Razón de Verosimilitud Secuencial (SPRT) de Wald}
+como aplicación canónica de la desigualdad maximal de Doob (o de Ville) para
+martingalas no negativas. Con un ejemplo numérico completo se muestra cómo esta
+desigualdad permite diseñar pruebas con \textbf{error de Tipo~I controlado de forma
+uniforme en el tiempo}, algo imposible con las pruebas clásicas de muestra fija.
+\end{cajaverde}
+
+\subsection{El planteamiento}
+
+Se lanza una moneda repetidamente y se observan los resultados
+$X_1, X_2, \dots \in \{0,1\}$ ($1=$ cara, $0=$ cruz). Se quiere decidir entre
+\[
+\boxed{\;H_0: p = 0.5 \quad\text{(moneda justa)}\qquad
+H_1: p = 0.7 \quad\text{(sesgada hacia cara)}\;}
+\]
+A diferencia de una prueba clásica, \textbf{no se fija el número de lanzamientos de
+antemano}: se lanza hasta que la evidencia sea suficientemente clara y se quiere
+controlar el error de Tipo~I (rechazar $H_0$ siendo cierta) \emph{sin importar cuándo
+se pare}.
+
+\subsection{La martingala de verosimilitud}
+
+Para cada $n$, el \textbf{cociente de verosimilitudes} entre $H_1$ y $H_0$ es
+\begin{align}
+\Lam_n
+&= \prod_{i=1}^{n} \frac{0.7^{X_i}\,0.3^{1-X_i}}{0.5^{X_i}\,0.5^{1-X_i}}
+ = \prod_{i=1}^{n} (1.4)^{X_i}(0.6)^{1-X_i} \notag\\[4pt]
+&= 1.4^{S_n}\cdot 0.6^{\,n - S_n},
+\label{eq:lambda}
+\end{align}
+donde $S_n = X_1 + \cdots + X_n$ es el número de caras.
+
+\begin{cajaprop}[Proposición — Martingala bajo $H_0$]
+Bajo $H_0$, el proceso $(\Lam_n)_{n\ge0}$ con $\Lam_0=1$ es una
+\textbf{martingala no negativa}:
+\[
+\E_0[\Lam_n \mid \F_{n-1}] = \Lam_{n-1}
+\qquad\text{y, por tanto,}\qquad
+\E_0[\Lam_n] = 1 \quad \forall n.
+\]
+\end{cajaprop}
+
+\begin{proof}
+Cada factor tiene esperanza $1$ bajo $H_0$:
+\[
+\E_0\!\left[(1.4)^{X}(0.6)^{1-X}\right] = 0.5\cdot 1.4 + 0.5\cdot 0.6 = 0.7 + 0.3 = 1.
+\]
+Por independencia condicional, el cociente es una martingala.
+\end{proof}
+
+\subsection{La regla de parada y la cota de Doob/Ville}
+
+Se elige un umbral $A = 1/\alpha$ (por ejemplo, $A = 20$ para $\alpha = 0.05$) y se
+define el tiempo de parada
+\[
+\tau = \inf\{\, n \ge 1 : \Lam_n \ge A \,\}.
+\]
+Se rechaza $H_0$ en el instante $\tau$.
+
+\begin{cajaprop}[Proposición — Desigualdad de Ville / Doob maximal]
+\label{prop:ville}
+Para toda martingala no negativa $(\Lam_n)_{n\ge0}$ con $\Lam_0=1$ y todo $A>0$,
+\[
+\PP_0\!\left(\sup_{n\ge0}\Lam_n \ge A\right) \le \frac{\E_0[\Lam_0]}{A} = \frac{1}{A}.
+\]
+En particular,
+\[
+\PP_0(\tau < \infty) = \PP_0\!\left(\sup_{n\ge1}\Lam_n \ge A\right) \le \frac{1}{A} = \alpha.
+\]
+\end{cajaprop}
+
+\begin{cajaalerta}[Interpretación práctica]
+Con umbral $A = 20$, la probabilidad de rechazar falsamente una moneda justa es
+\emph{como máximo} $5\%$, \textbf{sin importar cuántas veces se observe la
+secuencia ni qué regla de parada adaptativa se use}. Esta es la garantía
+\emph{uniforme en el tiempo} que las pruebas clásicas de muestra fija no ofrecen.
+\end{cajaalerta}
+
+\subsection{Ejemplo numérico paso a paso}
+
+Se calcula $\Lam_n = 1.4^{S_n}\cdot 0.6^{\,n-S_n}$ para varias trayectorias.
+
+\subsubsection*{Trayectoria con muchas caras}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{ccccc}
+\toprule
+\rowcolor{azul}\color{white}\textbf{$n$} &
+\color{white}\textbf{Secuencia} &
+\color{white}\textbf{$S_n$} &
+\color{white}\textbf{$\Lam_n$} &
+\color{white}\textbf{Decisión} \\
+\midrule
+1 & C            & 1 & $1.400$  & continuar \\
+2 & CC           & 2 & $1.960$  & continuar \\
+3 & CCC          & 3 & $2.744$  & continuar \\
+5 & CCCCC        & 5 & $5.378$  & continuar \\
+8 & CCCCCCCC     & 8 & $14.76$  & continuar \\
+\rowcolor{rojoClaro}
+\textbf{9} & \textbf{CCCCCCCCC} & \textbf{9} & $\mathbf{20.66}$ &
+\textbf{\textcolor{rojo}{¡rechazar $H_0$!}} \\
+10 & CCCCCCCCCC  & 10 & $28.93$ & (ya se detuvo en $n=9$) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent
+Con \textbf{9 caras consecutivas} la evidencia cruza el umbral:
+$\Lam_9 \approx 20.66 \ge 20$, y se detiene el experimento rechazando $H_0$.
+
+\subsubsection*{Trayectoria con mezcla de caras y cruces}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{cccl}
+\toprule
+\rowcolor{azul}\color{white}\textbf{$n$} &
+\color{white}\textbf{Secuencia} &
+\color{white}\textbf{$\Lam_n$} &
+\color{white}\textbf{Decisión} \\
+\midrule
+2  & CC           & $1.96$   & continuar \\
+4  & CCCX         & $1.176$  & continuar (bajó) \\
+6  & CCCXCX       & $0.423$  & continuar \\
+10 & CCCXCXCXCX   & $0.549$  & continuar \\
+20 & 10 caras, 10 cruces & $1.4^{10}\,0.6^{10}\approx 0.301$ & continuar \\
+50 & 25 caras, 25 cruces & $1.4^{25}\,0.6^{25}\approx 3.5\times10^{-4}$ & continuar \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent
+En esta trayectoria la martingala \emph{baja}, coherente con que los datos no
+favorecen $H_1$; el experimento podría seguir indefinidamente o detenerse con otra
+regla (p.\,ej., una cota inferior $B$ para aceptar $H_0$).
+
+\subsection{Visualización de las trayectorias}
+
+La siguiente figura compara una trayectoria que cruza el umbral (típica bajo $H_1$)
+con otra que permanece por debajo (típica bajo $H_0$).
+
+\begin{center}
+\begin{tikzpicture}[scale=0.95]
+  % Ejes
+  \draw[->, thick, grisOscuro] (0,0) -- (10.5,0)
+      node[right, font=\small] {$n$};
+  \draw[->, thick, grisOscuro] (0,0) -- (0,5.2)
+      node[above, font=\small] {$\Lam_n$ (escala log)};
+
+  % Cuadrícula horizontal
+  \foreach \y/\lab in {1/1, 2/5, 3/20, 4/100} {
+    \draw[gris, dashed] (0,\y) -- (10,\y);
+    \node[left, font=\scriptsize, grisOscuro] at (0,\y) {\lab};
+  }
+
+  % Umbral A = 20 (en y = 3)
+  \draw[rojo, very thick, dashed] (0,3) -- (10.3,3)
+      node[right, font=\small\bfseries, rojo] {$A = 20$};
+
+  % Trayectoria "muchas caras" (cruza el umbral en n=9)
+  \draw[verde, very thick, mark=*, mark size=1.5pt]
+    (1,1.146) -- (2,1.292) -- (3,1.438) -- (4,1.585) -- (5,1.731)
+    -- (6,1.877) -- (7,2.024) -- (8,2.170) -- (9,2.316)
+    node[above right, font=\scriptsize, verde] {cruza en $n=9$};
+  % Extensión del cruce (puntos por encima del umbral, simbólicos)
+  \draw[verde, very thick, mark=*, mark size=1.5pt]
+    (9,2.316) -- (9,3) -- (9,4.3);
+
+  % Trayectoria "mezcla" (ronda 0.5, oscila)
+  \draw[azul, very thick, mark=square*, mark size=1.2pt]
+    (1,1.146) -- (2,1.10) -- (3,1.24) -- (4,1.07)
+    -- (5,1.20) -- (6,1.05) -- (7,1.15) -- (8,1.02)
+    -- (9,1.12) -- (10,1.00);
+  \node[azul, font=\scriptsize, anchor=west] at (10.1,1.0) {se mantiene baja};
+
+  % Etiquetas
+  \node[verde, font=\scriptsize\bfseries, anchor=west] at (2.2,4.6) {Trayectoria bajo $H_1$ (muchas caras)};
+  \node[azul, font=\scriptsize\bfseries, anchor=west] at (2.2,4.1) {Trayectoria bajo $H_0$ (equilibrada)};
+
+  % Zona de rechazo
+  \fill[rojo, opacity=0.06] (0,3) rectangle (10,5.2);
+  \node[rojo, font=\scriptsize\itshape] at (7.5,4.7) {Zona de rechazo de $H_0$};
+\end{tikzpicture}
+\captionof{figure}{Trayectorias de la martingala de verosimilitud $\Lam_n$ en escala
+logarítmica. La línea roja punteada marca el umbral $A=20$. La trayectoria verde
+(muchas caras) cruza el umbral en $n=9$; la azul (equilibrada) se mantiene por
+debajo y el experimento continuaría.}
+\end{center}
+
+\subsection{Ahorro de muestras en la práctica}
+
+La ventaja del SPRT es que, típicamente, \textbf{necesita muchas menos
+observaciones} que una prueba de muestra fija con el mismo nivel de error. Para el
+ejemplo ($p_0=0.5$ vs.\ $p_1=0.7$) con $\alpha = 0.05$ y $\beta = 0.10$:
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{lcc}
+\toprule
+\rowcolor{azul}\color{white}\textbf{Enfoque} &
+\color{white}\textbf{$n$ esperado bajo $H_0$} &
+\color{white}\textbf{$n$ esperado bajo $H_1$} \\
+\midrule
+Prueba de muestra fija & $\approx 100$--$150$ & $\approx 100$--$150$ \\
+SPRT (Wald)            & $\approx 30$--$40$    & $\approx 30$--$40$ \\
+\midrule
+\rowcolor{verdeclaro}
+\textbf{Ahorro relativo} & $\approx 60$--$75\%$ & $\approx 60$--$75\%$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{cajaverde}[Conclusión]
+El SPRT mantiene el error de Tipo~I controlado por la cota de Doob/Ville y,
+simultáneamente, \textbf{reduce el número esperado de observaciones en un
+$50\%$--$70\%$} frente a una prueba clásica. Esta doble ventaja ---validez uniforme
+en el tiempo y eficiencia muestral--- lo convirtió en una herramienta fundamental en
+ensayos clínicos secuenciales, control de calidad y tests A/B en línea.
+\end{cajaverde}
+
+\subsection{Conexión explícita con la desigualdad de Doob}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{>{\raggedright\arraybackslash}p{5.2cm} p{8.2cm}}
+\toprule
+\rowcolor{azul}\color{white}\textbf{Elemento} &
+\color{white}\textbf{Rol en la desigualdad de Doob/Ville} \\
+\midrule
+$\Lam_n$ & Martingala no negativa ($\E_0[\Lam_n]=1$) \\
+$\sup_{n}\Lam_n$ & Máximo del proceso a lo largo del tiempo \\
+$\PP_0\big(\sup_n\Lam_n \ge A\big) \le 1/A$ &
+Cota uniforme en $n$ del error de Tipo~I \\
+$\tau$ (tiempo de parada) &
+Permite aplicar el teorema de muestreo opcional: $\E_0[\Lam_\tau]\le 1$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{observacion}
+Sin la desigualdad de Doob no habría forma de garantizar que la probabilidad de
+cruzar el umbral \emph{en algún momento} esté acotada. Solo se sabría que, para cada
+$n$ fijo, $\E_0[\Lam_n]=1$, lo cual \emph{no} impide que $\sup_n \Lam_n$ sea grande
+con probabilidad no despreciable. La desigualdad maximal convierte esa información
+puntual en una garantía temporal global.
+\end{observacion}
+
+\end{document}

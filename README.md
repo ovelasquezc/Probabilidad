@@ -32,10 +32,16 @@ Material para estudiantes de la Escuela Profesional de Matemática de la Univers
 | 10 | [Vectores gaussianos](materiales/semana-10/01-notas-semana-10.pdf) | [Práctica](materiales/semana-10/02-practica-semana-10.pdf) |
 | 11 | [Muestras normales y leyes exactas](materiales/semana-11/01-notas-semana-11.pdf) | [Trabajo autónomo](materiales/semana-11/02-trabajo-autonomo-semana-11.pdf) |
 | 12 | [Integrabilidad uniforme y martingalas](materiales/semana-12/01-notas-semana-12.pdf) | [Práctica](materiales/semana-12/02-practica-semana-12.pdf) |
-| 13 | [Parada y desigualdades maximales](materiales/semana-13/01-notas-semana-13.pdf) | [Trabajo autónomo](materiales/semana-13/02-trabajo-autonomo-semana-13.pdf) |
+| 13 | [Parada y desigualdades maximales](materiales/semana-13/01-notas-semana-13.pdf) | [Exposiciones de la PC5](materiales/exposiciones-pc5/) · [Trabajo autónomo](materiales/semana-13/02-trabajo-autonomo-semana-13.pdf) |
 | 14 | [Convergencia de martingalas y cadenas finitas](materiales/semana-14/01-notas-semana-14.pdf) | [Práctica](materiales/semana-14/02-practica-semana-14.pdf) |
 
-En las semanas 3, 6, 9, 11 y 13 el bloque práctico presencial se reemplaza por una práctica calificada. Los exámenes parcial y final se administran fuera de las 14 semanas lectivas. Las evaluaciones, soluciones y anotaciones docentes no se publican aquí.
+En las semanas 3, 6, 9, 11 y 13 el bloque práctico presencial se reemplaza por una práctica calificada. Los exámenes parcial y final se administran fuera de las 14 semanas lectivas. Las evaluaciones escritas, soluciones y anotaciones docentes no se publican aquí.
+
+## Exposiciones de la PC5
+
+La PC5 se realizó mediante exposiciones de los últimos temas del curso. Los materiales de los cinco equipos están organizados por tema, con sus autores, presentaciones y fuentes disponibles.
+
+[Consultar el índice de exposiciones](materiales/exposiciones-pc5/) · [Descargar todos los materiales](materiales/exposiciones-pc5/pc5-exposiciones-cm4h1-2026-2.zip).
 
 ## Organización
 
